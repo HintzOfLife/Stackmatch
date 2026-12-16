@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StackMatch — Curated Recurring Software Directory</title>
+  <!-- Google Fonts: Outfit (Headings) & Plus Jakarta Sans (UI Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Outfit', 'system-ui', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070B14',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --theme-from: #A855F7;
+      --theme-to: #EC4899;
+      --theme-glow: rgba(168, 85, 247, 0.28);
+      --theme-border: rgba(168, 85, 247, 0.45);
+    }
+
+    body {
+      background-color: #070B14;
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Subtle architectural dot + grid background */
+    .bg-architectural {
+      background-image:
+        radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+      background-size: 28px 28px, 84px 84px, 84px 84px;
+      background-position: center center;
+    }
+
+    /* Slow ambient aurora orbs */
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33% { transform: translate(28px, -22px) scale(1.06); }
+      66% { transform: translate(-20px, 18px) scale(0.95); }
+    }
+    @keyframes floatReverse {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(-30px, -24px) scale(1.08); }
+    }
+    .orb-1 {
+      animation: floatSlow 18s ease-in-out infinite;
+    }
+    .orb-2 {
+      animation: floatReverse 22s ease-in-out infinite;
+    }
+
+    /* Animated gradient text highlight */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .text-gradient-animated {
+      background: linear-gradient(90deg, #C084FC, #F472B6, #38BDF8, #C084FC);
+      background-size: 240% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: gradientShift 7s ease infinite;
+    }
+
+    /* Glassmorphic card with mouse-tracking radial spotlight */
+    .spotlight-card {
+      position: relative;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                  border-color 0.28s ease,
+                  box-shadow 0.28s ease;
+    }
+    .spotlight-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        var(--card-glow, rgba(168, 85, 247, 0.22)),
+        transparent 62%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .spotlight-card:hover::before {
+      opacity: 1;
+    }
+    .spotlight-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--card-border, rgba(168, 85, 247, 0.5));
+      box-shadow: 0 22px 45px -18px rgba(0, 0, 0, 0.75), 0 0 28px -8px var(--card-glow, rgba(168, 85, 247, 0.28));
+    }
+    .spotlight-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Staggered fade-up entrance */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      opacity: 0;
+      animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* High-contrast CTA sheen hover effect */
+    .cta-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-sheen::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 65%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.32) 50%,
+        transparent 100%
+      );
+      transition: left 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .cta-sheen:hover::after {
+      left: 145%;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070B14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E293B;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body class="bg-obsidian bg-architectural text-slate-100 font-sans antialiased min-h-screen flex flex-col relative selection:bg-fuchsia-500/30 selection:text-white">
+
+  <!-- Ambient Aurora Background Orbs (Dynamic color shifts with selected persona) -->
+  <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+    <div
+      id="ambientOrbPrimary"
+      class="orb-1 absolute -top-36 -left-24 w-[520px] h-[520px] rounded-full blur-[130px] opacity-30 transition-colors duration-700"
+      style="background: radial-gradient(circle, #A855F7 0%, transparent 70%);"
+    ></div>
+    <div
+      id="ambientOrbSecondary"
+      class="orb-2 absolute -bottom-40 -right-24 w-[560px] h-[560px] rounded-full blur-[140px] opacity-25 transition-colors duration-700"
+      style="background: radial-gradient(circle, #38BDF8 0%, transparent 70%);"
+    ></div>
+  </div>
+
+  <!-- =========================================================
+       PAGE 1: PERSONA SELECTION (STEP 1 OF 3)
+       STRICTLY ONLY 3 CLICKABLE BUTTONS ON THIS ENTIRE PAGE
+       ========================================================= -->
+  <section id="page1" class="relative z-10 flex-1 flex flex-col justify-between min-h-screen px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Top Brand Mark & Glowing Step 1 Progress -->
+    <div class="max-w-5xl w-full mx-auto flex flex-col items-center text-center">
+      <!-- Brand Mark (Non-interactive) -->
+      <div class="flex items-center gap-3 mb-8 animate-fade-up" style="animation-delay: 0.02s;">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-violet-500 via-fuchsia-500 to-cyan-400 p-[1.5px] shadow-lg shadow-fuchsia-500/20">
+          <div class="w-full h-full rounded-[14px] bg-slate-950/90 flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+            </svg>
+          </div>
+        </div>
+        <span class="font-display text-2xl font-extrabold tracking-tight text-white">
+          Stack<span class="bg-gradient-to-r from-violet-400 to-fuchsia-400 bg-clip-text text-transparent">Match</span>
+        </span>
+      </div>
+
+      <!-- Eye-Catching Step Progress Indicator (Step 1 of 3) -->
+      <div class="inline-flex flex-col items-center gap-2.5 mb-7 animate-fade-up" style="animation-delay: 0.08s;">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.04] border border-white/10 backdrop-blur-md">
+          <span class="w-2 h-2 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#E879F9]"></span>
+          <span class="text-xs font-semibold uppercase tracking-[0.16em] text-slate-200">Step 1 of 3</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-10 h-1.5 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-500 shadow-[0_0_12px_rgba(236,72,153,0.65)]"></span>
+          <span class="w-10 h-1.5 rounded-full bg-slate-800"></span>
+          <span class="w-10 h-1.5 rounded-full bg-slate-800"></span>
+        </div>
+      </div>
+
+      <!-- Bold Headline & Short Subheadline -->
+      <h1 class="font-display text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-4 leading-[1.08] max-w-3xl animate-fade-up" style="animation-delay: 0.14s;">
+        Find the exact <span class="text-gradient-animated">software stack</span> built for you.
+      </h1>
+      <p class="text-slate-400 text-base sm:text-lg max-w-xl leading-relaxed animate-fade-up" style="animation-delay: 0.2s;">
+        Tell us who you are to unlock handpicked, high-impact tools tailored to your business model.
+      </p>
+    </div>
+
+    <!-- Center: ONLY 3 Clickable Persona Buttons -->
+    <div class="max-w-5xl w-full mx-auto my-10 sm:my-12">
+      <div id="page1PersonaGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+        <!-- 3 Persona Buttons injected via JS -->
+      </div>
+    </div>
+
+    <!-- Bottom: Clean Plain-Text FTC Affiliate Disclosure (Zero links/buttons) -->
+    <div class="max-w-3xl w-full mx-auto text-center pt-2">
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Affiliate Disclosure: StackMatch is reader-supported. Some software recommendations on subsequent steps include affiliate links, meaning we may earn a commission if you sign up—at no extra cost to you.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PAGE 2: GOAL BRANCH SELECTION (STEP 2 OF 3)
+       ========================================================= -->
+  <section id="page2" class="relative z-10 hidden flex-1 flex-col justify-between min-h-screen px-4 sm:px-6 py-8 sm:py-12">
+    <div class="max-w-4xl w-full mx-auto">
+      <!-- Top Bar: Brand + Back to Step 1 -->
+      <div class="flex items-center justify-between gap-4 mb-10">
+        <div class="flex items-center gap-2.5">
+          <div id="page2BrandIcon" class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 p-[1.5px] shadow-md">
+            <div class="w-full h-full rounded-[10px] bg-slate-950/90 flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+            </div>
+          </div>
+          <span class="font-display text-xl font-extrabold tracking-tight text-white">StackMatch</span>
+        </div>
+
+        <button
+          id="backToStep1Btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-300 hover:text-white bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 transition cursor-pointer"
+        >
+          ← Back to Step 1
+        </button>
+      </div>
+
+      <!-- Step 2 Progress & Persona Acknowledgement -->
+      <div class="text-center max-w-2xl mx-auto mb-10 animate-fade-up">
+        <div class="inline-flex flex-col items-center gap-2.5 mb-5">
+          <div id="page2Badge" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.05] border border-white/15 backdrop-blur-md text-xs font-semibold">
+            <span id="page2BadgeDot" class="w-2 h-2 rounded-full"></span>
+            <span class="uppercase tracking-[0.14em] text-slate-300">Step 2 of 3</span>
+            <span class="text-slate-600">•</span>
+            <span id="page2PersonaAck" class="text-white font-bold">Tailored for Solo Creators</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="p2Bar1" class="w-10 h-1.5 rounded-full"></span>
+            <span id="p2Bar2" class="w-10 h-1.5 rounded-full"></span>
+            <span class="w-10 h-1.5 rounded-full bg-slate-800"></span>
+          </div>
+        </div>
+
+        <h2 class="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-3 leading-tight">
+          What do you want to <span id="page2HeadlineAccent" class="bg-clip-text text-transparent">build or scale</span> first?
+        </h2>
+        <p class="text-slate-400 text-sm sm:text-base">
+          Pick your immediate priority to reveal the highest-performing tools for your workflow.
+        </p>
+      </div>
+
+      <!-- 4 Goal Branch Cards -->
+      <div id="page2GoalGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <!-- 4 Goal Cards injected via JS -->
+      </div>
+    </div>
+
+    <!-- Bottom Plain-Text Disclosure -->
+    <div class="max-w-3xl w-full mx-auto text-center pt-10">
+      <p class="text-xs text-slate-500">
+        Affiliate Disclosure: Some links on the next page are affiliate links. We may earn a commission at no extra cost to you.
+      </p>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       PAGE 3: CURATED RECURRING SAAS RECOMMENDATIONS (STEP 3 OF 3)
+       ========================================================= -->
+  <section id="page3" class="relative z-10 hidden flex-1 flex-col min-h-screen">
+    <!-- Top FTC Affiliate Disclosure Bar -->
+    <div class="bg-slate-950/80 backdrop-blur-md text-slate-300 text-xs py-2.5 px-4 border-b border-white/[0.07]">
+      <div class="max-w-6xl mx-auto flex items-center justify-center gap-2 text-center">
+        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+          Disclosure
+        </span>
+        <p class="leading-snug text-slate-400">
+          Some links below are affiliate links. If you subscribe through them, we may earn a commission at no extra cost to you.
+        </p>
+      </div>
+    </div>
+
+    <!-- Sticky Glass Header -->
+    <header class="sticky top-0 z-30 bg-obsidian/75 backdrop-blur-xl border-b border-white/[0.08]">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div id="page3BrandIcon" class="w-8 h-8 rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-500 p-[1.5px]">
+            <div class="w-full h-full rounded-[10px] bg-slate-950/90 flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zm10 0a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+              </svg>
+            </div>
+          </div>
+          <span class="font-display text-lg font-extrabold tracking-tight text-white">StackMatch</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="changeGoalBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-200 bg-white/[0.05] hover:bg-white/[0.11] border border-white/10 transition cursor-pointer"
+          >
+            ← Change Goal
+          </button>
+          <button
+            id="startOverBtn"
+            type="button"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white bg-white/[0.08] hover:bg-white/[0.16] border border-white/15 transition cursor-pointer"
+          >
+            Start Over
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Recommendations Content -->
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 pt-10 pb-28 flex-1">
+      <!-- Dynamic Path Summary & Step 3 Progress -->
+      <div class="mb-9 flex flex-col md:flex-row md:items-end justify-between gap-5 animate-fade-up">
+        <div>
+          <div class="flex flex-wrap items-center gap-3 mb-3.5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-xs font-semibold">
+              <span id="page3BadgeDot" class="w-2 h-2 rounded-full"></span>
+              <span class="uppercase tracking-[0.14em] text-slate-300">Step 3 of 3</span>
+              <span class="text-slate-600">•</span>
+              <span id="page3Breadcrumb" class="text-white font-bold">Solo Creator → Email Marketing</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="p3Bar1" class="w-7 h-1.5 rounded-full"></span>
+              <span id="p3Bar2" class="w-7 h-1.5 rounded-full"></span>
+              <span id="p3Bar3" class="w-7 h-1.5 rounded-full"></span>
+            </div>
+          </div>
+
+          <h2 id="page3Heading" class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Top Email Marketing Tools for Solo Creators
+          </h2>
+          <p id="page3Subheading" class="text-sm sm:text-base text-slate-400 mt-1.5">
+            Handpicked recurring software tools matched to your exact workflow.
+          </p>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/[0.03] border border-white/[0.08] text-xs text-slate-300 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]"></span>
+          <span>Toggle <strong class="text-white">+ Compare</strong> on up to 3 tools</span>
+        </div>
+      </div>
+
+      <!-- Curated SaaS Tool Cards Grid -->
+      <div id="page3ToolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite">
+        <!-- Tool cards injected via JS -->
+      </div>
+    </main>
+
+    <!-- Page 3 Footer (ONLY location with Store Owner Mode button) -->
+    <footer class="bg-slate-950/80 border-t border-white/[0.08] py-10 px-4 sm:px-6 mt-auto">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2 mb-2">
+            <span class="font-display text-base font-extrabold text-white">StackMatch</span>
+            <span class="text-xs text-slate-500">• Curated Recurring Software Directory</span>
+          </div>
+          <p class="text-xs text-slate-500 max-w-xl leading-relaxed">
+            <strong class="text-slate-400">Affiliate Disclosure:</strong> StackMatch is reader-supported. Many software links on this page are affiliate links, meaning we may earn a recurring commission if you subscribe through our links—at zero additional cost to you.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3 shrink-0">
+          <button
+            id="openOwnerDrawerBtn"
+            type="button"
+            class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 bg-white/[0.04] hover:bg-white/[0.1] hover:text-white border border-white/10 transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-fuchsia-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Store Owner Mode: Edit Affiliate Links
+          </button>
+          <span class="text-xs text-slate-500">&copy; <span id="footerYear"></span> StackMatch</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- =========================================================
+       STICKY QUICK-COMPARE BAR (Active on Page 3 when 1+ selected)
+       ========================================================= -->
+  <div
+    id="compareBar"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl bg-slate-900/90 backdrop-blur-xl text-white rounded-2xl shadow-2xl border border-white/15 px-4 py-3 flex flex-wrap items-center justify-between gap-3 transition-all duration-300 translate-y-28 opacity-0 pointer-events-none"
+  >
+    <div class="flex items-center gap-3 min-w-0">
+      <span id="compareCountBadge" class="px-2.5 py-1 rounded-lg bg-white/10 text-xs font-bold shrink-0">0/3</span>
+      <div id="compareSelectedNames" class="text-xs sm:text-sm text-slate-200 truncate font-medium">
+        Select tools to compare
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        id="clearCompareBtn"
+        type="button"
+        class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+      >
+        Clear
+      </button>
+      <button
+        id="openCompareModalBtn"
+        type="button"
+        class="px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold text-slate-950 bg-gradient-to-r from-emerald-400 to-cyan-400 hover:brightness-110 transition shadow-md cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        Compare Now →
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       SIDE-BY-SIDE COMPARISON MODAL (Dark Glass)
+       ========================================================= -->
+  <div
+    id="compareModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="compareModalTitle"
+  >
+    <div class="bg-slate-900/95 rounded-3xl shadow-2xl border border-white/15 w-full max-w-4xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-slate-950/70">
+        <div>
+          <h3 id="compareModalTitle" class="font-display text-lg font-bold text-white">Side-by-Side Tool Comparison</h3>
+          <p id="compareModalSubtitle" class="text-xs text-slate-400">Tailored comparison</p>
+        </div>
+        <button
+          id="closeCompareModalBtn"
+          type="button"
+          class="p-2 rounded-xl text-slate-400 hover:bg-white/10 hover:text-white transition cursor-pointer"
+          aria-label="Close comparison modal"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="compareModalBody" class="p-6 overflow-auto">
+        <!-- Comparison table injected via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       STORE OWNER SLIDE-OVER DRAWER (Page 3 Footer Only)
+       ========================================================= -->
+  <div
+    id="ownerDrawerOverlay"
+    class="fixed inset-0 z-50 hidden bg-black/65 backdrop-blur-sm transition-opacity"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="ownerDrawer"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-lg bg-slate-950 shadow-2xl border-l border-white/10 transform translate-x-full transition-transform duration-300 flex flex-col"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="ownerDrawerTitle"
+  >
+    <div class="px-6 py-5 border-b border-white/10 bg-slate-900/80 flex items-center justify-between">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-fuchsia-500/20 border border-fuchsia-400/30 text-fuchsia-300 text-[10px] font-bold uppercase tracking-wider">Admin</span>
+          <h2 id="ownerDrawerTitle" class="font-display text-base font-bold text-white">Store Owner Mode</h2>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">Edit your affiliate URLs & view recurring commission notes.</p>
+      </div>
+      <button
+        id="closeOwnerDrawerBtn"
+        type="button"
+        class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+        aria-label="Close Store Owner Drawer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="px-6 py-3 bg-slate-900/40 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+      <button
+        id="copyJsonBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white text-xs font-semibold transition shadow-sm cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        Copy JSON Config
+      </button>
+      <button
+        id="resetLinksBtn"
+        type="button"
+        class="px-3 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 border border-white/10 transition cursor-pointer"
+      >
+        Reset Defaults
+      </button>
+    </div>
+
+    <div id="ownerLinksList" class="flex-1 overflow-y-auto p-6 space-y-4">
+      <!-- Editable affiliate URLs injected via JS -->
+    </div>
+
+    <div class="px-6 py-3.5 border-t border-white/10 bg-slate-900/60 text-xs text-slate-400 flex items-center justify-between">
+      <span>Auto-saved to browser storage.</span>
+      <span class="font-semibold text-emerald-400">Live Sync Active</span>
+    </div>
+  </aside>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed top-6 right-4 z-[60] bg-slate-900/95 backdrop-blur-md text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-2xl border border-white/15 flex items-center gap-2.5 transform translate-y-[-20px] opacity-0 pointer-events-none transition-all duration-300"
+  >
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34D399]"></span>
+    <span id="toastMessage">Saved!</span>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (3-STEP FUNNEL + DYNAMIC THEMING + ADMIN)
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------
+      // 1. PERSONAS & DYNAMIC COLOR THEMES
+      // -------------------------------------------------------
+      const PERSONAS = [
+        {
+          id: 'creator',
+          name: 'Solo Creator',
+          plural: 'Solo Creators',
+          subtitle: 'Content, newsletters, digital products & audience monetization.',
+          theme: {
+            from: '#A855F7',
+            to: '#EC4899',
+            glow: 'rgba(168, 85, 247, 0.28)',
+            border: 'rgba(236, 72, 153, 0.55)',
+            orbPrimary: 'radial-gradient(circle, #A855F7 0%, transparent 70%)',
+            orbSecondary: 'radial-gradient(circle, #EC4899 0%, transparent 70%)',
+            gradientClass: 'from-violet-500 to-pink-500',
+            textAccent: 'text-fuchsia-400',
+            dotBg: 'bg-fuchsia-400 shadow-[0_0_10px_#E879F9]',
+            barBg: 'bg-gradient-to-r from-violet-500 to-pink-500 shadow-[0_0_12px_rgba(236,72,153,0.65)]',
+          },
+          icon: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>`,
+        },
+        {
+          id: 'coach',
+          name: 'Online Coach',
+          plural: 'Online Coaches',
+          subtitle: 'Courses, 1:1 coaching, cohorts & high-ticket client programs.',
+          theme: {
+            from: '#14B8A6',
+            to: '#38BDF8',
+            glow: 'rgba(20, 184, 166, 0.28)',
+            border: 'rgba(56, 189, 248, 0.55)',
+            orbPrimary: 'radial-gradient(circle, #14B8A6 0%, transparent 70%)',
+            orbSecondary: 'radial-gradient(circle, #38BDF8 0%, transparent 70%)',
+            gradientClass: 'from-teal-400 to-sky-400',
+            textAccent: 'text-cyan-400',
+            dotBg: 'bg-cyan-400 shadow-[0_0_10px_#22D3EE]',
+            barBg: 'bg-gradient-to-r from-teal-400 to-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.65)]',
+          },
+          icon: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" /></svg>`,
+        },
+        {
+          id: 'business',
+          name: 'Small Business',
+          plural: 'Small Businesses',
+          subtitle: 'Lead generation, automated sales pipelines & team operations.',
+          theme: {
+            from: '#F59E0B',
+            to: '#FB7185',
+            glow: 'rgba(245, 158, 11, 0.26)',
+            border: 'rgba(251, 113, 133, 0.55)',
+            orbPrimary: 'radial-gradient(circle, #F59E0B 0%, transparent 70%)',
+            orbSecondary: 'radial-gradient(circle, #FB7185 0%, transparent 70%)',
+            gradientClass: 'from-amber-400 to-rose-400',
+            textAccent: 'text-amber-400',
+            dotBg: 'bg-amber-400 shadow-[0_0_10px_#FBBF24]',
+            barBg: 'bg-gradient-to-r from-amber-400 to-rose-400 shadow-[0_0_12px_rgba(251,113,133,0.65)]',
+          },
+          icon: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" /></svg>`,
+        },
+      ];
+
+      // -------------------------------------------------------
+      // 2. GOAL BRANCHES (Page 2 — 4 Cards with Persona Copy)
+      // -------------------------------------------------------
+      const CATEGORIES = [
+        {
+          id: 'email',
+          label: 'Email Marketing',
+          icon: `<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>`,
+          microCopy: {
+            creator: 'Grow your newsletter, automate welcome sequences, and monetize with sponsors.',
+            coach: 'Nurture leads on autopilot and fill your coaching calendar or cohorts.',
+            business: 'Automate customer follow-ups, segmented broadcasts, and lifecycle campaigns.',
+          },
+        },
+        {
+          id: 'courses',
+          label: 'Online Courses',
+          icon: `<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" /></svg>`,
+          microCopy: {
+            creator: 'Package your knowledge into digital workshops, mini-courses, and memberships.',
+            coach: 'Host structured coaching curricula, student communities, and cohort programs.',
+            business: 'Build customer onboarding academies and repeatable team training portals.',
+          },
+        },
+        {
+          id: 'funnels',
+          label: 'Sales Funnels',
+          icon: `<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>`,
+          microCopy: {
+            creator: 'Convert social traffic into digital product sales with high-converting pages.',
+            coach: 'Turn cold prospects into booked discovery calls and webinar registrations.',
+            business: 'Capture qualified leads from ads and optimize conversion rates with A/B tests.',
+          },
+        },
+        {
+          id: 'crm',
+          label: 'CRM & Client Management',
+          icon: `<svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`,
+          microCopy: {
+            creator: 'Manage brand sponsorships, contracts, and client pipelines in one place.',
+            coach: 'Streamline client onboarding, proposals, scheduling, and recurring retainers.',
+            business: 'Track every deal stage, sales rep activity, and customer relationship at scale.',
+          },
+        },
+      ];
+
+      // -------------------------------------------------------
+      // 3. 14 RECURRING-COMMISSION SAAS TOOLS (Full 3x4 Coverage)
+      // -------------------------------------------------------
+      const DEFAULT_TOOLS = [
+        {
+          id: 'kit',
+          name: 'Kit',
+          initials: 'KT',
+          accent: 'from-rose-500 to-pink-600',
+          badge: 'Top Match',
+          categories: ['email'],
+          personas: ['creator', 'coach', 'business'],
+          pricing: 'Free up to 10k subs • Paid from $29/mo',
+          problemSolved: 'Turns casual social followers into an owned, monetizable email audience with visual automations.',
+          personaFit: {
+            creator: 'Built specifically for newsletter writers and YouTubers with a built-in Sponsor Network and paid recommendations.',
+            coach: 'Delivers lead magnets automatically and nurtures subscribers straight into discovery calls or launches.',
+            business: 'Clean, reliable broadcast engine with visual funnels for lean content-driven brands.',
+          },
+          affiliateUrl: 'https://kit.com/?lmref=YOUR_ID',
+          commissionNote: '50% recurring for 12 months, then 10%–20% ongoing (PartnerStack).',
+        },
+        {
+          id: 'beehiiv',
+          name: 'Beehiiv',
+          initials: 'BH',
+          accent: 'from-amber-400 to-orange-500',
+          badge: 'Top Match',
+          categories: ['email'],
+          personas: ['creator'],
+          pricing: 'Free plan available • Scale from $39/mo',
+          problemSolved: 'Eliminates newsletter growth bottlenecks with native referral programs, boosts, and ad networks.',
+          personaFit: {
+            creator: 'The fastest-growing platform for solo writers who want to monetize via sponsorships and paid tiers from day one.',
+          },
+          affiliateUrl: 'https://www.beehiiv.com/?via=YOUR_ID',
+          commissionNote: '50% recurring commission for 12 months (PartnerStack).',
+        },
+        {
+          id: 'flodesk',
+          name: 'Flodesk',
+          initials: 'FD',
+          accent: 'from-fuchsia-500 to-purple-600',
+          badge: 'Best Value',
+          categories: ['email'],
+          personas: ['creator', 'coach', 'business'],
+          pricing: 'Flat $35/mo unlimited subscribers',
+          problemSolved: 'Replaces clunky email builders with magazine-quality templates and flat-rate pricing that never penalizes growth.',
+          personaFit: {
+            creator: 'Flat pricing means your bill never spikes as your subscriber list explodes into the tens of thousands.',
+            coach: 'Stunning on-brand welcome sequences and checkout forms that elevate your coaching brand effortlessly.',
+            business: 'Predictable flat-rate email marketing with high-converting opt-in forms for boutique and service businesses.',
+          },
+          affiliateUrl: 'https://flodesk.com/c/YOUR_ID',
+          commissionNote: '50% recurring commission or high-converting partner payouts.',
+        },
+        {
+          id: 'activecampaign',
+          name: 'ActiveCampaign',
+          initials: 'AC',
+          accent: 'from-blue-500 to-indigo-600',
+          badge: 'Top Match',
+          categories: ['email', 'crm'],
+          personas: ['creator', 'coach', 'business'],
+          pricing: 'Starts at $15/mo',
+          problemSolved: 'Connects deep behavioral email automation with deal-stage CRM tracking so no warm lead slips through.',
+          personaFit: {
+            creator: 'Tags subscribers by clicks and interests to pitch the exact right digital product automatically.',
+            coach: 'Triggers personalized follow-ups based on whether a prospect watched your webinar or clicked your booking page.',
+            business: 'Combines enterprise-grade email segmentation with automated sales pipelines for growing teams.',
+          },
+          affiliateUrl: 'https://www.activecampaign.com/?_r=YOUR_ID',
+          commissionNote: '20%–30% lifetime recurring commission.',
+        },
+        {
+          id: 'thinkific',
+          name: 'Thinkific',
+          initials: 'TH',
+          accent: 'from-indigo-500 to-violet-600',
+          badge: 'Top Match',
+          categories: ['courses'],
+          personas: ['creator', 'coach', 'business'],
+          pricing: 'Free trial • Starts at $49/mo',
+          problemSolved: 'Packages your expertise into structured, self-paced or cohort courses with zero transaction fees.',
+          personaFit: {
+            creator: 'Zero transaction fees on paid plans lets you keep 100% of your digital course and workshop revenue.',
+            coach: 'Offers student progress tracking, quizzes, certificates, and community spaces for high-retention coaching.',
+            business: 'Ideal for building branded customer education portals and repeatable employee onboarding academies.',
+          },
+          affiliateUrl: 'https://try.thinkific.com/YOUR_ID',
+          commissionNote: '30% lifetime recurring commission (90-day cookie).',
+        },
+        {
+          id: 'kajabi',
+          name: 'Kajabi',
+          initials: 'KJ',
+          accent: 'from-sky-500 to-blue-600',
+          badge: 'Top Match',
+          categories: ['courses', 'funnels'],
+          personas: ['coach', 'business'],
+          pricing: 'Starts at $69/mo',
+          problemSolved: 'Replaces 5+ stitched-together tools by uniting courses, coaching portals, checkout pages, and launch funnels.',
+          personaFit: {
+            coach: 'The all-in-one headquarters for online coaches running premium programs, podcasts, and evergreen launch funnels.',
+            business: 'Consolidates training portals, landing pages, and recurring membership billing under one reliable roof.',
+          },
+          affiliateUrl: 'https://app.kajabi.com/r/YOUR_ID',
+          commissionNote: '30% lifetime recurring commission for active partners.',
+        },
+        {
+          id: 'teachable',
+          name: 'Teachable',
+          initials: 'TC',
+          accent: 'from-emerald-500 to-teal-600',
+          badge: 'Best Value',
+          categories: ['courses'],
+          personas: ['creator', 'coach', 'business'],
+          pricing: 'Free plan available • Starts at $39/mo',
+          problemSolved: 'Handles global tax compliance, checkout upsells, and clean video hosting for digital education.',
+          personaFit: {
+            creator: 'Super fast setup to launch your first mini-course or digital download alongside your YouTube or TikTok channel.',
+            coach: 'Built-in coaching milestones and one-click order bumps make upselling 1:1 sessions effortless.',
+            business: 'Simplifies selling paid training certifications globally with automated VAT/sales tax handling.',
+          },
+          affiliateUrl: 'https://teachable.sjv.io/YOUR_ID',
+          commissionNote: '30% recurring commission for 12 months (Impact).',
+        },
+        {
+          id: 'podia',
+          name: 'Podia',
+          initials: 'PD',
+          accent: 'from-violet-500 to-fuchsia-600',
+          badge: 'Best Value',
+          categories: ['courses', 'funnels'],
+          personas: ['creator'],
+          pricing: 'Starts at $39/mo',
+          problemSolved: 'Gives solo creators a clean storefront for courses, digital downloads, webinars, and email without tech bloat.',
+          personaFit: {
+            creator: 'Launch a gorgeous creator storefront, sell mini-courses, and run simple checkout funnels in a single afternoon.',
+          },
+          affiliateUrl: 'https://www.podia.com/?via=YOUR_ID',
+          commissionNote: '30% lifetime recurring commission.',
+        },
+        {
+          id: 'systeme',
+          name: 'Systeme.io',
+          initials: 'SY',
+          accent: 'from-cyan-500 to-blue-600',
+          badge: 'Best Value',
+          categories: ['funnels'],
+          personas: ['creator', 'coach'],
+          pricing: 'Free forever plan • Paid from $27/mo',
+          problemSolved: 'Builds high-converting sales funnels, opt-in pages, and course checkouts in one affordable dashboard.',
+          personaFit: {
+            creator: 'Start for $0 and build landing pages, link-in-bio funnels, and automated welcome emails without tech headaches.',
+            coach: 'Launch webinar registration funnels and automated booking sequences at a fraction of enterprise suite costs.',
+          },
+          affiliateUrl: 'https://systeme.io/?sa=YOUR_ID',
+          commissionNote: '60% lifetime recurring commission (permanent tag at signup).',
+        },
+        {
+          id: 'clickfunnels',
+          name: 'ClickFunnels',
+          initials: 'CF',
+          accent: 'from-red-500 to-rose-600',
+          badge: 'Top Match',
+          categories: ['funnels'],
+          personas: ['creator', 'business'],
+          pricing: '14-day free trial • Starts at $97/mo',
+          problemSolved: 'Maximizes average order value with battle-tested multi-step sales funnels, upsells, and order bumps.',
+          personaFit: {
+            creator: 'Turn low-ticket digital products into profitable acquisition funnels with one-click upsell flows.',
+            business: 'Gives marketing teams a complete conversion engine with split testing, analytics, and checkout flows.',
+          },
+          affiliateUrl: 'https://www.clickfunnels.com/?aff=YOUR_ID',
+          commissionNote: '30% recurring commission on active subscriptions.',
+        },
+        {
+          id: 'kartra',
+          name: 'Kartra',
+          initials: 'KR',
+          accent: 'from-teal-500 to-emerald-600',
+          badge: 'Best Value',
+          categories: ['funnels', 'crm'],
+          personas: ['creator', 'coach', 'business'],
+          pricing: 'Starts at $99/mo',
+          problemSolved: 'Combines behavioral sales funnels, calendar booking, helpdesk, and lead CRM in one unified system.',
+          personaFit: {
+            creator: 'Tracks every subscriber interaction across your funnels and checkouts so you know who your VIP fans are.',
+            coach: 'Includes built-in coaching calendars, automated reminders, and funnel templates designed for high-ticket offers.',
+            business: 'Eliminates Zapier spaghetti by uniting lead capture, CRM tagging, and automated sales sequences natively.',
+          },
+          affiliateUrl: 'https://home.kartra.com/?aff=YOUR_ID',
+          commissionNote: '40% lifetime recurring commission on every sale.',
+        },
+        {
+          id: 'gohighlevel',
+          name: 'GoHighLevel',
+          initials: 'HL',
+          accent: 'from-amber-500 to-orange-600',
+          badge: 'Top Match',
+          categories: ['funnels', 'crm'],
+          personas: ['coach', 'business'],
+          pricing: '14-day free trial • Starts at $97/mo',
+          problemSolved: 'Automates SMS/email follow-ups, booking calendars, funnels, and sales pipelines in one powerhouse platform.',
+          personaFit: {
+            coach: 'Automates missed-call text-back, discovery call reminders, and client pipeline tracking to close more prospects.',
+            business: 'Replaces 6+ monthly subscriptions with an all-in-one CRM, funnel builder, and two-way SMS/email inbox.',
+          },
+          affiliateUrl: 'https://www.gohighlevel.com/?fp_ref=YOUR_ID',
+          commissionNote: '40% lifetime recurring commission (plus 5% second-tier).',
+        },
+        {
+          id: 'hubspot',
+          name: 'HubSpot',
+          initials: 'HS',
+          accent: 'from-orange-500 to-rose-500',
+          badge: 'Top Match',
+          categories: ['crm'],
+          personas: ['creator', 'business'],
+          pricing: 'Free CRM • Starter from $15/seat/mo',
+          problemSolved: 'Centralizes every customer interaction, sponsorship deal, and support ticket in one scalable source of truth.',
+          personaFit: {
+            creator: 'Track brand sponsorship pitches, agency contacts, and deal values for free in a clean visual pipeline.',
+            business: 'Gives growing teams complete visibility into deal pipelines, team email tracking, and revenue forecasting.',
+          },
+          affiliateUrl: 'https://hubspot.sjv.io/YOUR_ID',
+          commissionNote: '30% recurring commission for up to 12 months (180-day cookie, Impact).',
+        },
+        {
+          id: 'pipedrive',
+          name: 'Pipedrive',
+          initials: 'PP',
+          accent: 'from-emerald-400 to-green-600',
+          badge: 'Best Value',
+          categories: ['crm'],
+          personas: ['business'],
+          pricing: 'Starts at $14/seat/mo',
+          problemSolved: 'Keeps sales teams focused on closing deals with a visual drag-and-drop pipeline and activity reminders.',
+          personaFit: {
+            business: 'Ideal for B2B agencies and service companies that want a fast, visual sales CRM without bloated setup.',
+          },
+          affiliateUrl: 'https://aff.trypipedrive.com/YOUR_ID',
+          commissionNote: '20% recurring commission for 12 months (PartnerStack).',
+        },
+      ];
+
+      // -------------------------------------------------------
+      // 4. STATE & LOCALSTORAGE
+      // -------------------------------------------------------
+      const STORAGE_KEY = 'stackmatch_affiliate_urls_v3';
+
+      const state = {
+        step: 1,
+        persona: null,
+        category: null,
+        compareIds: [],
+        customUrls: loadCustomUrls(),
+      };
+
+      function loadCustomUrls() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function saveCustomUrls() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.customUrls));
+        } catch (err) {
+          console.warn('Could not save affiliate URLs:', err);
+        }
+      }
+
+      function getToolUrl(tool) {
+        return state.customUrls[tool.id] && state.customUrls[tool.id].trim() !== ''
+          ? state.customUrls[tool.id].trim()
+          : tool.affiliateUrl;
+      }
+
+      function getPersonaObj(id) {
+        return PERSONAS.find((p) => p.id === id) || PERSONAS[0];
+      }
+
+      function getCategoryObj(id) {
+        return CATEGORIES.find((c) => c.id === id) || CATEGORIES[0];
+      }
+
+      function getMatchingTools(personaId, categoryId) {
+        return DEFAULT_TOOLS.filter(
+          (tool) => tool.personas.includes(personaId) && tool.categories.includes(categoryId)
+        );
+      }
+
+      // -------------------------------------------------------
+      // 5. DOM REFERENCES
+      // -------------------------------------------------------
+      const ambientOrbPrimary = document.getElementById('ambientOrbPrimary');
+      const ambientOrbSecondary = document.getElementById('ambientOrbSecondary');
+
+      const page1 = document.getElementById('page1');
+      const page2 = document.getElementById('page2');
+      const page3 = document.getElementById('page3');
+
+      const page1PersonaGrid = document.getElementById('page1PersonaGrid');
+
+      const page2BrandIcon = document.getElementById('page2BrandIcon');
+      const page2BadgeDot = document.getElementById('page2BadgeDot');
+      const page2PersonaAck = document.getElementById('page2PersonaAck');
+      const page2HeadlineAccent = document.getElementById('page2HeadlineAccent');
+      const p2Bar1 = document.getElementById('p2Bar1');
+      const p2Bar2 = document.getElementById('p2Bar2');
+      const page2GoalGrid = document.getElementById('page2GoalGrid');
+      const backToStep1Btn = document.getElementById('backToStep1Btn');
+
+      const page3BrandIcon = document.getElementById('page3BrandIcon');
+      const page3BadgeDot = document.getElementById('page3BadgeDot');
+      const page3Breadcrumb = document.getElementById('page3Breadcrumb');
+      const page3Heading = document.getElementById('page3Heading');
+      const page3Subheading = document.getElementById('page3Subheading');
+      const p3Bar1 = document.getElementById('p3Bar1');
+      const p3Bar2 = document.getElementById('p3Bar2');
+      const p3Bar3 = document.getElementById('p3Bar3');
+      const page3ToolsGrid = document.getElementById('page3ToolsGrid');
+      const changeGoalBtn = document.getElementById('changeGoalBtn');
+      const startOverBtn = document.getElementById('startOverBtn');
+
+      // Compare UI
+      const compareBar = document.getElementById('compareBar');
+      const compareCountBadge = document.getElementById('compareCountBadge');
+      const compareSelectedNames = document.getElementById('compareSelectedNames');
+      const clearCompareBtn = document.getElementById('clearCompareBtn');
+      const openCompareModalBtn = document.getElementById('openCompareModalBtn');
+      const compareModal = document.getElementById('compareModal');
+      const compareModalSubtitle = document.getElementById('compareModalSubtitle');
+      const compareModalBody = document.getElementById('compareModalBody');
+      const closeCompareModalBtn = document.getElementById('closeCompareModalBtn');
+
+      // Owner Drawer UI
+      const openOwnerDrawerBtn = document.getElementById('openOwnerDrawerBtn');
+      const closeOwnerDrawerBtn = document.getElementById('closeOwnerDrawerBtn');
+      const ownerDrawerOverlay = document.getElementById('ownerDrawerOverlay');
+      const ownerDrawer = document.getElementById('ownerDrawer');
+      const ownerLinksList = document.getElementById('ownerLinksList');
+      const copyJsonBtn = document.getElementById('copyJsonBtn');
+      const resetLinksBtn = document.getElementById('resetLinksBtn');
+
+      // Toast
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastMessage.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+        toast.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-[-20px]', 'pointer-events-none');
+          toast.classList.remove('opacity-100', 'translate-y-0');
+        }, 2600);
+      }
+
+      // -------------------------------------------------------
+      // 6. MOUSE-TRACKING SPOTLIGHT EFFECT
+      // -------------------------------------------------------
+      function bindSpotlightCards(container) {
+        container.querySelectorAll('.spotlight-card').forEach((card) => {
+          card.addEventListener('mousemove', (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty('--mouse-x', `${x}px`);
+            card.style.setProperty('--mouse-y', `${y}px`);
+          });
+        });
+      }
+
+      // -------------------------------------------------------
+      // 7. DYNAMIC PERSONA THEME ENGINE
+      // -------------------------------------------------------
+      function applyPersonaTheme(personaId) {
+        if (!personaId) {
+          // Default neutral-luxury aurora on Page 1
+          ambientOrbPrimary.style.background = 'radial-gradient(circle, #A855F7 0%, transparent 70%)';
+          ambientOrbSecondary.style.background = 'radial-gradient(circle, #38BDF8 0%, transparent 70%)';
+          return;
+        }
+        const { theme } = getPersonaObj(personaId);
+        document.documentElement.style.setProperty('--theme-from', theme.from);
+        document.documentElement.style.setProperty('--theme-to', theme.to);
+        document.documentElement.style.setProperty('--theme-glow', theme.glow);
+        document.documentElement.style.setProperty('--theme-border', theme.border);
+
+        ambientOrbPrimary.style.background = theme.orbPrimary;
+        ambientOrbSecondary.style.background = theme.orbSecondary;
+      }
+
+      // -------------------------------------------------------
+      // 8. PAGE TRANSITION CONTROLLER
+      // -------------------------------------------------------
+      function goToStep(stepNum) {
+        state.step = stepNum;
+        const pages = [page1, page2, page3];
+
+        pages.forEach((el, idx) => {
+          const isTarget = idx + 1 === stepNum;
+          if (isTarget) {
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+          } else {
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+          }
+        });
+
+        if (stepNum === 1) {
+          applyPersonaTheme(null);
+        }
+
+        if (stepNum !== 3) {
+          state.compareIds = [];
+          renderCompareBar();
+        }
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // -------------------------------------------------------
+      // 9. RENDER PAGE 1 (STRICTLY ONLY 3 CLICKABLE BUTTONS)
+      // -------------------------------------------------------
+      function renderPage1() {
+        page1PersonaGrid.innerHTML = PERSONAS.map((p, index) => {
+          const delay = (0.24 + index * 0.08).toFixed(2);
+          return `
+            <button
+              type="button"
+              data-persona="${p.id}"
+              style="--card-glow: ${p.theme.glow}; --card-border: ${p.theme.border}; animation-delay: ${delay}s;"
+              class="persona-btn spotlight-card animate-fade-up group text-left p-7 sm:p-8 rounded-3xl flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/40"
+            >
+              <div>
+                <!-- Luminous Gradient Icon Container -->
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br ${p.theme.gradientClass} flex items-center justify-center mb-6 shadow-lg transition-transform duration-300 group-hover:scale-110"
+                     style="box-shadow: 0 10px 28px -6px ${p.theme.glow};">
+                  ${p.icon}
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-[26px] font-extrabold text-white mb-2.5 tracking-tight">
+                  ${p.name}
+                </h2>
+                <p class="text-sm sm:text-[15px] text-slate-400 leading-relaxed mb-8">
+                  ${p.subtitle}
+                </p>
+              </div>
+
+              <div class="inline-flex items-center gap-2 text-sm font-bold ${p.theme.textAccent}">
+                <span>Continue as ${p.name}</span>
+                <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true">→</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        bindSpotlightCards(page1PersonaGrid);
+
+        page1PersonaGrid.querySelectorAll('.persona-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.persona = btn.getAttribute('data-persona');
+            applyPersonaTheme(state.persona);
+            renderPage2();
+            goToStep(2);
+          });
+        });
+      }
+
+      // -------------------------------------------------------
+      // 10. RENDER PAGE 2 (4 GOAL BRANCHES + PERSONA ACCENT)
+      // -------------------------------------------------------
+      function renderPage2() {
+        const personaObj = getPersonaObj(state.persona);
+        const { theme } = personaObj;
+
+        page2BrandIcon.className = `w-9 h-9 rounded-xl bg-gradient-to-br ${theme.gradientClass} p-[1.5px] shadow-md`;
+        page2BadgeDot.className = `w-2 h-2 rounded-full ${theme.dotBg}`;
+        page2PersonaAck.textContent = `Tailored for ${personaObj.plural}`;
+        page2HeadlineAccent.className = `bg-gradient-to-r ${theme.gradientClass} bg-clip-text text-transparent`;
+        p2Bar1.className = `w-10 h-1.5 rounded-full ${theme.barBg}`;
+        p2Bar2.className = `w-10 h-1.5 rounded-full ${theme.barBg}`;
+
+        page2GoalGrid.innerHTML = CATEGORIES.map((cat, index) => {
+          const matchCount = getMatchingTools(state.persona, cat.id).length;
+          const micro = cat.microCopy[state.persona] || '';
+          const delay = (0.08 + index * 0.07).toFixed(2);
+
+          return `
+            <button
+              type="button"
+              data-category="${cat.id}"
+              style="--card-glow: ${theme.glow}; --card-border: ${theme.border}; animation-delay: ${delay}s;"
+              class="goal-btn spotlight-card animate-fade-up group text-left p-6 sm:p-7 rounded-3xl flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-white/40"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-3 mb-5">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${theme.gradientClass} flex items-center justify-center shadow-lg transition-transform duration-300 group-hover:scale-110"
+                       style="box-shadow: 0 8px 24px -6px ${theme.glow};">
+                    ${cat.icon}
+                  </div>
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/[0.06] text-slate-200 border border-white/10">
+                    ${matchCount} top ${matchCount === 1 ? 'match' : 'matches'}
+                  </span>
+                </div>
+                <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-2 tracking-tight">
+                  ${cat.label}
+                </h3>
+                <p class="text-sm text-slate-400 leading-relaxed mb-6">
+                  ${micro}
+                </p>
+              </div>
+              <div class="inline-flex items-center gap-2 text-sm font-bold ${theme.textAccent}">
+                <span>See ${cat.label} Tools</span>
+                <span class="inline-block transition-transform duration-300 group-hover:translate-x-1.5" aria-hidden="true">→</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        bindSpotlightCards(page2GoalGrid);
+
+        page2GoalGrid.querySelectorAll('.goal-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.category = btn.getAttribute('data-category');
+            state.compareIds = [];
+            renderPage3();
+            goToStep(3);
+          });
+        });
+      }
+
+      // -------------------------------------------------------
+      // 11. RENDER PAGE 3 (CURATED RECURRING SAAS CARDS)
+      // -------------------------------------------------------
+      function renderPage3() {
+        const personaObj = getPersonaObj(state.persona);
+        const { theme } = personaObj;
+        const catObj = getCategoryObj(state.category);
+        const tools = getMatchingTools(state.persona, state.category);
+
+        page3BrandIcon.className = `w-8 h-8 rounded-xl bg-gradient-to-br ${theme.gradientClass} p-[1.5px]`;
+        page3BadgeDot.className = `w-2 h-2 rounded-full ${theme.dotBg}`;
+        p3Bar1.className = `w-7 h-1.5 rounded-full ${theme.barBg}`;
+        p3Bar2.className = `w-7 h-1.5 rounded-full ${theme.barBg}`;
+        p3Bar3.className = `w-7 h-1.5 rounded-full ${theme.barBg}`;
+
+        page3Breadcrumb.textContent = `${personaObj.name} → ${catObj.label}`;
+        page3Heading.textContent = `Top ${catObj.label} Tools for ${personaObj.plural}`;
+        page3Subheading.textContent = `Showing ${tools.length} curated recurring software picks matched to ${personaObj.name.toLowerCase()} workflows.`;
+
+        page3ToolsGrid.innerHTML = tools
+          .map((tool, index) => {
+            const isCompared = state.compareIds.includes(tool.id);
+            const url = getToolUrl(tool);
+            const fitCopy = tool.personaFit[state.persona] || Object.values(tool.personaFit)[0];
+            const delay = (0.06 + index * 0.08).toFixed(2);
+
+            const badgeClasses =
+              tool.badge === 'Top Match'
+                ? `bg-gradient-to-r ${theme.gradientClass} text-slate-950 shadow-md`
+                : 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 shadow-[0_0_12px_rgba(52,211,153,0.18)]';
+
+            return `
+              <article
+                style="--card-glow: ${theme.glow}; --card-border: ${theme.border}; animation-delay: ${delay}s;"
+                class="spotlight-card animate-fade-up rounded-3xl flex flex-col justify-between"
+              >
+                <div class="p-6 flex-1 flex flex-col">
+                  <!-- Top Row: Monogram + Badge + Compare Toggle -->
+                  <div class="flex items-start justify-between gap-3 mb-5">
+                    <div class="flex items-center gap-3.5">
+                      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${tool.accent} font-display font-extrabold text-sm text-white flex items-center justify-center shrink-0 shadow-lg">
+                        ${tool.initials}
+                      </div>
+                      <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider mb-1.5 ${badgeClasses}">
+                          ${tool.badge}
+                        </span>
+                        <h3 class="font-display text-xl font-bold text-white leading-tight">${tool.name}</h3>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      data-compare-id="${tool.id}"
+                      class="compare-toggle shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                        isCompared
+                          ? 'bg-white text-slate-950 border-white shadow-sm'
+                          : 'bg-white/[0.04] text-slate-300 border-white/15 hover:border-white/40 hover:text-white'
+                      }"
+                    >
+                      ${isCompared ? '✓ Added' : '+ Compare'}
+                    </button>
+                  </div>
+
+                  <!-- Dynamic Persona Fit Callout -->
+                  <div class="mb-4 p-4 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
+                    <div class="text-[11px] font-bold uppercase tracking-wider ${theme.textAccent} mb-1.5">
+                      Why it fits ${personaObj.plural}
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                      ${fitCopy}
+                    </p>
+                  </div>
+
+                  <!-- Ongoing Problem Solved -->
+                  <div class="mb-5 flex-1">
+                    <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                      Ongoing Problem Solved
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                      ${tool.problemSolved}
+                    </p>
+                  </div>
+
+                  <!-- Starting Price Cue -->
+                  <div class="pt-3.5 border-t border-white/[0.08] flex items-center justify-between gap-2 text-xs">
+                    <span class="text-slate-500 font-medium">Starting Price</span>
+                    <span class="font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">${tool.pricing}</span>
+                  </div>
+                </div>
+
+                <!-- High-Contrast Gradient Affiliate CTA with Sheen -->
+                <div class="px-6 py-4 bg-slate-950/45 border-t border-white/[0.07]">
+                  <a
+                    href="${escapeAttr(url)}"
+                    target="_blank"
+                    rel="sponsored noopener noreferrer"
+                    class="cta-sheen w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r ${theme.gradientClass} text-slate-950 text-sm font-extrabold tracking-tight shadow-lg hover:brightness-110 transition"
+                    style="box-shadow: 0 10px 25px -8px ${theme.glow};"
+                  >
+                    <span>Try ${tool.name}</span>
+                    <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        bindSpotlightCards(page3ToolsGrid);
+
+        page3ToolsGrid.querySelectorAll('.compare-toggle').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            toggleCompare(btn.getAttribute('data-compare-id'));
+          });
+        });
+
+        renderCompareBar();
+      }
+
+      // -------------------------------------------------------
+      // 12. NAVIGATION BUTTONS
+      // -------------------------------------------------------
+      backToStep1Btn.addEventListener('click', () => goToStep(1));
+      changeGoalBtn.addEventListener('click', () => {
+        renderPage2();
+        goToStep(2);
+      });
+      startOverBtn.addEventListener('click', () => {
+        state.persona = null;
+        state.category = null;
+        goToStep(1);
+      });
+
+      // -------------------------------------------------------
+      // 13. SIDE-BY-SIDE COMPARE MODAL
+      // -------------------------------------------------------
+      function toggleCompare(toolId) {
+        const idx = state.compareIds.indexOf(toolId);
+        if (idx > -1) {
+          state.compareIds.splice(idx, 1);
+        } else {
+          if (state.compareIds.length >= 3) {
+            showToast('You can compare up to 3 tools at a time.');
+            return;
+          }
+          state.compareIds.push(toolId);
+        }
+        renderPage3();
+      }
+
+      function renderCompareBar() {
+        const count = state.compareIds.length;
+        compareCountBadge.textContent = `${count}/3`;
+
+        if (count === 0 || state.step !== 3) {
+          compareBar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
+          compareBar.classList.remove('translate-y-0', 'opacity-100');
+          return;
+        }
+
+        const names = state.compareIds
+          .map((id) => {
+            const t = DEFAULT_TOOLS.find((item) => item.id === id);
+            return t ? t.name : '';
+          })
+          .filter(Boolean)
+          .join(' • ');
+
+        compareSelectedNames.textContent = names;
+        openCompareModalBtn.disabled = count < 2;
+        openCompareModalBtn.textContent = count < 2 ? 'Pick 1 more to compare' : 'Compare Now →';
+
+        compareBar.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+        compareBar.classList.add('translate-y-0', 'opacity-100');
+      }
+
+      function openCompareModal() {
+        if (state.compareIds.length < 2) return;
+        const personaObj = getPersonaObj(state.persona);
+        const { theme } = personaObj;
+        const selectedTools = state.compareIds
+          .map((id) => DEFAULT_TOOLS.find((t) => t.id === id))
+          .filter(Boolean);
+
+        compareModalSubtitle.textContent = `Comparing ${selectedTools.length} tools tailored for ${personaObj.plural}`;
+
+        compareModalBody.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[540px]">
+              <thead>
+                <tr class="border-b border-white/10">
+                  <th class="py-3 pr-4 text-xs font-bold uppercase tracking-wider text-slate-500 w-36">Feature</th>
+                  ${selectedTools
+                    .map(
+                      (t) => `
+                    <th class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-gradient-to-br ${t.accent} text-xs font-extrabold text-white flex items-center justify-center shrink-0">${t.initials}</span>
+                        <span class="font-display text-sm font-bold text-white">${t.name}</span>
+                      </div>
+                    </th>
+                  `
+                    )
+                    .join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/[0.07] text-xs sm:text-sm">
+                <tr>
+                  <td class="py-4 pr-4 font-semibold text-slate-400 align-top">Badge</td>
+                  ${selectedTools
+                    .map((t) => `<td class="py-4 px-4 align-top font-bold ${theme.textAccent}">${t.badge}</td>`)
+                    .join('')}
+                </tr>
+                <tr>
+                  <td class="py-4 pr-4 font-semibold text-slate-400 align-top">Pricing Cue</td>
+                  ${selectedTools
+                    .map((t) => `<td class="py-4 px-4 align-top font-semibold text-emerald-300">${t.pricing}</td>`)
+                    .join('')}
+                </tr>
+                <tr>
+                  <td class="py-4 pr-4 font-semibold text-slate-400 align-top">Why it fits ${personaObj.plural}</td>
+                  ${selectedTools
+                    .map((t) => {
+                      const fit = t.personaFit[state.persona] || Object.values(t.personaFit)[0];
+                      return `<td class="py-4 px-4 align-top text-slate-200 leading-relaxed">${fit}</td>`;
+                    })
+                    .join('')}
+                </tr>
+                <tr>
+                  <td class="py-4 pr-4 font-semibold text-slate-400 align-top">Core Problem Solved</td>
+                  ${selectedTools
+                    .map((t) => `<td class="py-4 px-4 align-top text-slate-400 leading-relaxed">${t.problemSolved}</td>`)
+                    .join('')}
+                </tr>
+                <tr>
+                  <td class="py-4 pr-4 font-semibold text-slate-400 align-top">Action</td>
+                  ${selectedTools
+                    .map(
+                      (t) => `
+                    <td class="py-4 px-4 align-top">
+                      <a
+                        href="${escapeAttr(getToolUrl(t))}"
+                        target="_blank"
+                        rel="sponsored noopener noreferrer"
+                        class="cta-sheen inline-flex items-center justify-center gap-1.5 w-full px-3 py-2.5 rounded-xl bg-gradient-to-r ${theme.gradientClass} text-slate-950 text-xs font-extrabold transition hover:brightness-110"
+                      >
+                        Try ${t.name} →
+                      </a>
+                    </td>
+                  `
+                    )
+                    .join('')}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        compareModal.classList.remove('hidden');
+        compareModal.classList.add('flex');
+      }
+
+      function closeCompareModal() {
+        compareModal.classList.add('hidden');
+        compareModal.classList.remove('flex');
+      }
+
+      clearCompareBtn.addEventListener('click', () => {
+        state.compareIds = [];
+        renderPage3();
+      });
+      openCompareModalBtn.addEventListener('click', openCompareModal);
+      closeCompareModalBtn.addEventListener('click', closeCompareModal);
+      compareModal.addEventListener('click', (e) => {
+        if (e.target === compareModal) closeCompareModal();
+      });
+
+      // -------------------------------------------------------
+      // 14. STORE OWNER DRAWER (Page 3 Footer Only)
+      // -------------------------------------------------------
+      function renderOwnerLinksList() {
+        ownerLinksList.innerHTML = DEFAULT_TOOLS.map((tool) => {
+          const currentUrl = getToolUrl(tool);
+          return `
+            <div class="p-4 rounded-2xl border border-white/10 bg-slate-900/60">
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg bg-gradient-to-br ${tool.accent} text-[11px] font-extrabold text-white flex items-center justify-center">${tool.initials}</span>
+                  <span class="font-display text-sm font-bold text-white">${tool.name}</span>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300 bg-emerald-500/15 border border-emerald-500/25 px-2 py-0.5 rounded-md">Recurring</span>
+              </div>
+
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1" for="url-${tool.id}">
+                Affiliate URL
+              </label>
+              <input
+                id="url-${tool.id}"
+                type="url"
+                data-tool-id="${tool.id}"
+                value="${escapeAttr(currentUrl)}"
+                class="owner-url-input w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-slate-100 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/50 focus:border-fuchsia-400 mb-2.5"
+                placeholder="${escapeAttr(tool.affiliateUrl)}"
+              />
+
+              <div class="text-[11px] text-slate-400 bg-slate-950/70 px-3 py-2 rounded-xl border border-white/[0.06]">
+                <strong class="text-slate-200">Commission Note:</strong> ${tool.commissionNote}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        ownerLinksList.querySelectorAll('.owner-url-input').forEach((input) => {
+          input.addEventListener('input', (e) => {
+            const id = e.target.getAttribute('data-tool-id');
+            state.customUrls[id] = e.target.value;
+            saveCustomUrls();
+            if (state.step === 3) renderPage3();
+          });
+        });
+      }
+
+      function openOwnerDrawer() {
+        renderOwnerLinksList();
+        ownerDrawerOverlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          ownerDrawer.classList.remove('translate-x-full');
+        });
+      }
+
+      function closeOwnerDrawer() {
+        ownerDrawer.classList.add('translate-x-full');
+        setTimeout(() => {
+          ownerDrawerOverlay.classList.add('hidden');
+        }, 280);
+      }
+
+      openOwnerDrawerBtn.addEventListener('click', openOwnerDrawer);
+      closeOwnerDrawerBtn.addEventListener('click', closeOwnerDrawer);
+      ownerDrawerOverlay.addEventListener('click', closeOwnerDrawer);
+
+      copyJsonBtn.addEventListener('click', () => {
+        const exportObj = DEFAULT_TOOLS.map((t) => ({
+          id: t.id,
+          name: t.name,
+          affiliateUrl: getToolUrl(t),
+        }));
+        const textarea = document.createElement('textarea');
+        textarea.value = JSON.stringify(exportObj, null, 2);
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Affiliate JSON config copied to clipboard!');
+        } catch (err) {
+          showToast('Could not copy automatically.');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      let resetPending = false;
+      let resetTimer = null;
+      resetLinksBtn.addEventListener('click', () => {
+        if (!resetPending) {
+          resetPending = true;
+          resetLinksBtn.textContent = 'Click again to confirm';
+          resetLinksBtn.classList.add('bg-rose-500/15', 'text-rose-300', 'border-rose-500/40');
+          resetTimer = setTimeout(() => {
+            resetPending = false;
+            resetLinksBtn.textContent = 'Reset Defaults';
+            resetLinksBtn.classList.remove('bg-rose-500/15', 'text-rose-300', 'border-rose-500/40');
+          }, 3000);
+          return;
+        }
+
+        clearTimeout(resetTimer);
+        resetPending = false;
+        resetLinksBtn.textContent = 'Reset Defaults';
+        resetLinksBtn.classList.remove('bg-rose-500/15', 'text-rose-300', 'border-rose-500/40');
+        state.customUrls = {};
+        saveCustomUrls();
+        renderOwnerLinksList();
+        if (state.step === 3) renderPage3();
+        showToast('Affiliate links reset to defaults.');
+      });
+
+      // -------------------------------------------------------
+      // 15. UTILITIES & BOOT
+      // -------------------------------------------------------
+      function escapeAttr(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      document.getElementById('footerYear').textContent = new Date().getFullYear();
+      renderPage1();
+    })();
+  </script>
+</body>
+</html>
